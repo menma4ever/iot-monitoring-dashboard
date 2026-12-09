@@ -1,6 +1,7 @@
 import pytest
 from app import app
 import sensors
+import json
 
 @pytest.fixture(autouse=True)
 def clear_store():
