@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 EMBED_MODEL = "nomic-embed-text"
-CODING_MODEL = "openrouter/qwen/qwen2.5-coder-7b-instruct"
+CODING_MODEL = "openrouter/qwen/qwen-2.5-coder-32b-instruct"
 
 DATABASE = Path("knowledge.json")
 CONTEXT = Path("rag_context.md")
