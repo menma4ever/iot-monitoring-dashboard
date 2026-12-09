@@ -53,4 +53,4 @@ def test_api_sensors_route():
     sensors.update("arduino/thermo", '{"temperature": 25, "humidity": 60}')
     with app.test_client() as client:
         response = client.get('/api/sensors')
-        assert response.status_code ==200      assert response.json == {"arduino/thermo": {"temperature": 25, "humidity": 60}}
+        assert response.status_code ==200      assert response.get_json()["arduino/thermo"]["data"] == {"temperature": 25, "humidity": 60}
