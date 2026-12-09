@@ -2,6 +2,7 @@ import pytest
 from app import app
 import sensors
 import json
+from http import HTTPStatus
 
 @pytest.fixture(autouse=True)
 def clear_store():
@@ -47,10 +48,12 @@ def test_clear():
 def test_index_route():
     with app.test_client() as client:
         response = client.get('/')
-        assert response.status_code ==200      assert response.data == b'IoT Monitoring Dashboard'
+        assert response.status_code == HTTPStatus.OK
+        assert response.data == b'IoT Monitoring Dashboard'
 
 def test_api_sensors_route():
     sensors.update("arduino/thermo", '{"temperature": 25, "humidity": 60}')
     with app.test_client() as client:
         response = client.get('/api/sensors')
-        assert response.status_code ==200      assert response.get_json()["arduino/thermo"]["data"] == {"temperature": 25, "humidity": 60}
+        assert response.status_code == HTTPStatus.OK
+        assert response.get_json()["arduino/thermo"]["data"] == {"temperature": 25, "humidity": 60}
