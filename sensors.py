@@ -11,10 +11,10 @@ TOPICS = [
 ]
 
 EXPECTED_PAYLOADS = {
-    "arduino/thermo": {"temperature": float, "humidity": float},
-    "arduino/distance": {"distance_mm": int},
-    "arduino/knob": {"value": int, "pressed": bool},
-    "arduino/movement": {"x": float, "y": float, "z": float, "roll": float, "pitch": float, "yaw": float},
+    "arduino/thermo": {"temperature": (int, float), "humidity": (int, float)},
+    "arduino/distance": {"distance_mm": (int, float)},
+    "arduino/knob": {"value": (int, float), "pressed": bool},
+    "arduino/movement": {"x": (int, float), "y": (int, float), "z": (int, float), "roll": (int, float), "pitch": (int, float), "yaw": (int, float)},
     "arduino/buttons": {"A": bool, "B": bool, "C": bool}
 }
 
@@ -36,8 +36,8 @@ def parse_payload(topic, payload):
     if not isinstance(data, dict) or set(data.keys()) != set(expected_keys.keys()):
         return None
     
-    for key, expected_type in expected_keys.items():
-        if not isinstance(data[key], expected_type):
+    for key, expected_types in expected_keys.items():
+        if not isinstance(data[key], expected_types):
             return None
     
     return data
@@ -50,7 +50,7 @@ def update(topic, payload):
     with lock:
         latest_values[topic] = {
             "data": parsed_data,
-            "timestamp": datetime.now()
+            "timestamp": datetime.now().isoformat()
         }
     
     return True
