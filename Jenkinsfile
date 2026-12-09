@@ -12,7 +12,7 @@ pipeline {
         CONTAINER  = 'iot-dashboard'
         MQTT_HOST  = '192.168.232.253'
         MQTT_PORT  = '1883'
-        PYTHON     = 'C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe'
+        PYTHON     = 'C:\\Users\\Hp\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
     }
 
     stages {
@@ -32,13 +32,8 @@ pipeline {
         stage('Execute Automated Tests') {
             steps {
                 bat '"%PYTHON%" -m venv .ci-venv'
-                bat '.ci-venv\Scripts\python.exe -m pip install -q -r requirements.txt'
-                bat '.ci-venv\Scripts\python.exe -m pytest -v --junitxml=test-results.xml'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'test-results.xml'
-                }
+                bat '.ci-venv\\Scripts\\python.exe -m pip install -q -r requirements.txt'
+                bat '.ci-venv\\Scripts\\python.exe -m pytest -v'
             }
         }
 
