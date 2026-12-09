@@ -7,26 +7,24 @@ import json
 def clear_store():
     sensors.clear()
 
-def test_valid_payloads():
-    valid_payloads = {
-        "arduino/thermo": '{"temperature": 25, "humidity": 60}',
-        "arduino/distance": '{"distance_mm": 150}',
-        "arduino/knob": '{"value": 10, "pressed": false}',
-        "arduino/movement": '{"x": 0, "y": 0, "z": 0, "roll": 0, "pitch": 0, "yaw": 0}',
-        "arduino/buttons": '{"A": true, "B": false, C: true}'
-    }
-    
-    for topic, payload in valid_payloads.items():
-        assert sensors.update(topic, payload)
-        latest = sensors.get_latest()
-        assert topic in latest
-        assert latest[topic]['data'] == json.loads(payload)
+@pytest.mark.parametrize("topic, payload", [
+    ("arduino/thermo", '{"temperature": 25, "humidity": 60}'),
+    ("arduino/distance", '{"distance_mm":150}'),
+    ("arduino/knob", '{"value": 10, "pressed": false}'),
+    ("arduino/movement", '{"x": 0, "y": 0, "z": 0, "roll": 0, "pitch": 0, "yaw": 0}'),
+    ("arduino/buttons", '{"A": true, "B": false, "C": true}')
+])
+def test_valid_payloads(topic, payload):
+    assert sensors.update(topic, payload)
+    latest = sensors.get_latest()
+    assert topic in latest
+    assert latest[topic] == json.loads(payload)
 
 def test_integer_values():
     payload = '{"yaw": 0}'
     assert sensors.update("arduino/movement", payload)
     latest = sensors.get_latest()
-    assert latest["arduino/movement"]['data'] == json.loads(payload)
+    assert latest["arduino/movement"] == json.loads(payload)
 
 def test_invalid_json():
     assert not sensors.update("arduino/thermo", b"not json")
@@ -44,4 +42,15 @@ def test_wrong_type():
 def test_clear():
     sensors.update("arduino/thermo", '{"temperature": 25, "humidity": 60}')
     sensors.clear()
-    assert sensors.get_latest() ==
+    assert sensors.get_latest() == {}
+
+def test_index_route():
+    with app.test_client() as client:
+        response = client.get('/')
+        assert response.status_code ==200      assert response.data == b'IoT Monitoring Dashboard'
+
+def test_api_sensors_route():
+    sensors.update("arduino/thermo", '{"temperature": 25, "humidity": 60}')
+    with app.test_client() as client:
+        response = client.get('/api/sensors')
+        assert response.status_code ==200      assert response.json == {"arduino/thermo": {"temperature": 25, "humidity": 60}}

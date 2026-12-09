@@ -37,7 +37,7 @@ def parse_payload(topic, payload):
         return None
     
     for key, expected_types in expected_keys.items():
-        if not isinstance(data[key], expected_types) or (isinstance(data[key], bool) and expected_types != bool):
+        if not isinstance(data[key], expected_types):
             return None
     
     return data
@@ -57,7 +57,7 @@ def update(topic, payload):
 
 def get_latest():
     with lock:
-        return {topic: value.copy() for topic, value in latest_values.items()}
+        return {topic: value['data'] for topic, value in latest_values.items()}
 
 def clear():
     with lock:
