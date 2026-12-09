@@ -112,6 +112,7 @@ def index():
                         if (key === 'temperature') return `${key}: ${value} °C`;
                         if (key === 'humidity') return `${key}: ${value} %`;
                         if (key === 'distance_mm') return `${key}: ${value} мм`;
+                        if (key === 'pressed') return `${key}: ${value ? 'Pressed' : 'Released'}`;
                         return `${key}: ${value}`;
                     }).join('<br>');
                 } else {
@@ -122,7 +123,7 @@ def index():
 
         function updateStatus(status) {
             statusElement.className = `status-badge ${status.connected ? 'connected' : 'disconnected'}`;
-            statusElement.textContent = `MQTT Status: ${status.connected ? 'Connected' : 'Disconnected'}`;
+            statusElement.textContent = `${status.connected ? 'Connected' : 'Disconnected'}`;
         }
 
         function updateLastRefresh() {
@@ -155,7 +156,7 @@ def index():
     </script>
 </body>
 </html>
-''', topics=sensors.TOPICS)
+''')
 
 @app.route("/api/sensors")
 def api_sensors():
