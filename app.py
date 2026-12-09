@@ -64,27 +64,27 @@ def index():
     </div>
     <div class="grid-container" id="dashboard">
         <div class="card" id="arduino-thermo">
-            <div class="card-title">Термометр</div>
+            <div class="card-title">Thermometer</div>
             <div class="card-label">arduino/thermo</div>
             <div class="card-content">No data yet</div>
         </div>
         <div class="card" id="arduino-distance">
-            <div class="card-title">Датчик расстояния</div>
+            <div class="card-title">Distance Sensor</div>
             <div class="card-label">arduino/distance</div>
             <div class="card-content">No data yet</div>
         </div>
         <div class="card" id="arduino-knob">
-            <div class="card-title">Ручка</div>
+            <div class="card-title">Knob</div>
             <div class="card-label">arduino/knob</div>
             <div class="card-content">No data yet</div>
         </div>
         <div class="card" id="arduino-movement">
-            <div class="card-title">Датчик движения</div>
+            <div class="card-title">Movement Sensor</div>
             <div class="card-label">arduino/movement</div>
             <div class="card-content">No data yet</div>
         </div>
         <div class="card" id="arduino-buttons">
-            <div class="card-title">Кнопки</div>
+            <div class="card-title">Buttons</div>
             <div class="card-label">arduino/buttons</div>
             <div class="card-content">No data yet</div>
         </div>
@@ -92,7 +92,7 @@ def index():
 
     <script>
         const topics = {
-            "arduino/thermo: arduino-thermo",
+            "arduino/thermo": "arduino-thermo",
             "arduino/distance": "arduino-distance",
             "arduino/knob": "arduino-knob",
             "arduino/movement": "arduino-movement",
@@ -109,9 +109,9 @@ def index():
                 if (data[topic]) {
                     const entries = Object.entries(data[topic]);
                     content.innerHTML = entries.map(([key, value]) => {
-                        if (key === 'temperature') return `${key}: ${value} °C`;
+                        if (key === 'temperature') return `${key}: ${value} &deg;C`;
                         if (key === 'humidity') return `${key}: ${value} %`;
-                        if (key === 'distance_mm') return `${key}: ${value} мм`;
+                        if (key === 'distance_mm') return `${key}: ${value} mm`;
                         if (key === 'pressed') return `${key}: ${value ? 'Pressed' : 'Released'}`;
                         return `${key}: ${value}`;
                     }).join('<br>');
