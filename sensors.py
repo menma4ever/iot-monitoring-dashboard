@@ -39,6 +39,8 @@ def parse_payload(topic, payload):
     for key, expected_types in expected_keys.items():
         if not isinstance(data[key], expected_types):
             return None
+        if isinstance(data[key], bool) and expected_types in [(int, float), int, float]:
+            return None
     
     return data
 

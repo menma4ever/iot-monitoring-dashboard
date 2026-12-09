@@ -22,7 +22,7 @@ def test_valid_payloads(topic, payload):
     assert latest[topic] == json.loads(payload)
 
 def test_integer_values():
-    payload = '{"yaw": 0}'
+    payload = '{"x": 0.008, "y": 0.009, "z": 1, "roll": 0, "pitch": 0, "yaw": 0}'
     assert sensors.update("arduino/movement", payload)
     latest = sensors.get_latest()
     assert latest["arduino/movement"] == json.loads(payload)
@@ -56,4 +56,5 @@ def test_api_sensors_route():
     with app.test_client() as client:
         response = client.get('/api/sensors')
         assert response.status_code == HTTPStatus.OK
-        assert response.get_json()["arduino/thermo"]["data"] == {"temperature": 25, "humidity": 60}
+        assert response.get_json()["arduino/thermo"]["temperature"] == 25
+        assert response.get_json()["arduino/thermo"]["humidity"] == 60
