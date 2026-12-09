@@ -1,0 +1,11 @@
+services:
+  dashboard:
+    build: .
+    image: iot-dashboard:latest
+    container_name: iot-dashboard
+    ports:
+      - "5000:5000"
+    environment:
+      MQTT_HOST: ${MQTT_HOST:-192.168.232.253}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+    restart: unless-stopped
