@@ -1,2 +1,0 @@
-Show the arduino/knob value (0-1023) as a percentage gauge on the dashboard page and add a
-/api/latest field "knob_percent". Add a pytest test for the percentage conversion.

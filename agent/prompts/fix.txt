@@ -1,7 +1,0 @@
-PREVIOUS ATTEMPT FAILED. Your last files were written to disk (they are shown above as the
-current project files) and the test run produced this output:
-
-{errors}
-
-Fix the code so all tests pass. Do not weaken or delete tests; change the application code.
-Output the corrected files in full using the same FILE: format.

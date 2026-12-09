@@ -1,3 +1,0 @@
-Add a /stream Server-Sent Events endpoint to the dashboard that pushes every new MQTT
-reading as JSON (topic, value, timestamp) to all connected browsers, using one bounded
-queue per client. Add pytest tests that check the event formatting without a real broker.

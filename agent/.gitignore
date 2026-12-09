@@ -1,6 +1,0 @@
-.venv/
-__pycache__/
-.pytest_cache/
-sandbox_demo/__pycache__/
-sandbox_demo/tests/__pycache__/
-.env
