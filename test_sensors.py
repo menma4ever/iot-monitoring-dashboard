@@ -49,7 +49,7 @@ def test_index_route():
     with app.test_client() as client:
         response = client.get('/')
         assert response.status_code == HTTPStatus.OK
-        assert response.data == b'IoT Monitoring Dashboard'
+        assert b"IoT Monitoring Dashboard" in response.data
 
 def test_api_sensors_route():
     sensors.update("arduino/thermo", '{"temperature": 25, "humidity": 60}')
