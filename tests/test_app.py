@@ -28,7 +28,7 @@ def test_health(client):
 
 def test_index_page(client):
     r = client.get("/")
-    assert r.status_code == 200 and b"IoT Dashboard" in r.data
+    assert r.status_code == 200 and b"Real-Time IoT Monitoring Dashboard" in r.data
 
 
 def test_status_without_broker(client):
@@ -44,22 +44,22 @@ def test_sensors_no_data(client):
 
 
 def test_sensors_after_messages(client, store):
-    store.process_message("arduino/thermo", b'{"temperature": 24.1}')
-    store.process_message("arduino/buttons", b'{"button1": true}')
+    store.process_message("arduino/thermo", b'{"temperature": 23.42, "humidity": 38.5}')
+    store.process_message("arduino/buttons", b'{"A": true, "B": false, "C": false}')
     store.process_message("arduino/thermo", b"bad")
     store.process_message("nope/topic", b"{}")
     j = client.get("/api/sensors").get_json()["sensors"]
-    assert j["arduino/thermo"]["latest"]["data"] == {"temperature": 24.1}
-    assert j["arduino/buttons"]["latest"]["data"] == {"button1": True}
+    assert j["arduino/thermo"]["latest"]["data"] == {"temperature": 23.42, "humidity": 38.5}
+    assert j["arduino/buttons"]["latest"]["data"] == {"A": True, "B": False, "C": False}
     st = client.get("/api/status").get_json()["stats"]
     assert st["invalid_messages"] == 1 and st["unsupported_messages"] == 1
     assert st["total_messages"] == 2
 
 
 def test_single_sensor_endpoint(client, store):
-    store.process_message("arduino/knob", b'{"value": 512}')
+    store.process_message("arduino/knob", b'{"value": 6, "pressed": false}')
     j = client.get("/api/sensors/knob").get_json()
-    assert j["topic"] == "arduino/knob" and j["latest"]["data"]["value"] == 512
+    assert j["topic"] == "arduino/knob" and j["latest"]["data"]["value"] == 6
     assert client.get("/api/sensors/bogus").status_code == 404
 
 
@@ -68,10 +68,10 @@ def test_mqtt_on_message_never_raises(store):
     from dashboard.mqtt_client import MqttListener
 
     listener = MqttListener(store, host="127.0.0.1", port=1)
-    listener._on_message(None, None, FakeMsg("arduino/distance", b'{"distance": 33}'))
+    listener._on_message(None, None, FakeMsg("arduino/distance", b'{"distance_mm": 429}'))
     listener._on_message(None, None, FakeMsg("arduino/distance", b"\x00\x01"))
     listener._on_message(None, None, FakeMsg("x/y", b"{}"))
-    assert store.latest("arduino/distance")["data"] == {"distance": 33}
+    assert store.latest("arduino/distance")["data"] == {"distance_mm": 429}
     assert listener.status()["connected"] is False
 
 

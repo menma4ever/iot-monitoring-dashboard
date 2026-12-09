@@ -75,7 +75,7 @@ def test_thread_safety():
 
     def worker():
         for i in range(200):
-            s.process_message("arduino/distance", json.dumps({"distance": i}))
+            s.process_message("arduino/distance", json.dumps({"distance_mm": i}))
 
     threads = [threading.Thread(target=worker) for _ in range(8)]
     for t in threads:
@@ -83,3 +83,28 @@ def test_thread_safety():
     for t in threads:
         t.join()
     assert s.stats()["messages"]["arduino/distance"] == 1600
+
+
+REAL_PAYLOADS = {
+    "arduino/thermo": {"temperature": 23.42, "humidity": 38.5},
+    "arduino/distance": {"distance_mm": 429},
+    "arduino/knob": {"value": 6, "pressed": False},
+    "arduino/movement": {"x": 0.008, "y": 0.007, "z": 1.009, "pitch": 0.43, "roll": 0.37, "yaw": 0},
+    "arduino/buttons": {"A": False, "B": False, "C": False},
+}
+
+
+@pytest.mark.parametrize("topic,payload", list(REAL_PAYLOADS.items()))
+def test_real_arduino_payloads(topic, payload):
+    s = SensorStore()
+    assert s.process_message(topic, json.dumps(payload).encode())
+    assert s.latest(topic)["data"] == payload
+
+
+def test_fake_publisher_matches_real_shapes():
+    from tools.fake_publisher import fake_messages
+
+    msgs = fake_messages(3)
+    assert set(msgs) == set(REAL_PAYLOADS)
+    for topic, payload in msgs.items():
+        assert set(payload) == set(REAL_PAYLOADS[topic]), topic

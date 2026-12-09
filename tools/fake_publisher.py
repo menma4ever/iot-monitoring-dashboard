@@ -12,13 +12,17 @@ import paho.mqtt.client as mqtt
 
 
 def fake_messages(i):
+    """Payload shapes match what the real Arduino publishes on the class broker."""
     return {
-        "arduino/thermo": {"temperature": round(22 + 3 * math.sin(i / 10) + random.uniform(-0.3, 0.3), 2),
-                           "humidity": round(45 + random.uniform(-5, 5), 1)},
-        "arduino/distance": {"distance": round(random.uniform(5, 120), 1)},
-        "arduino/knob": {"value": random.randint(0, 1023)},
-        "arduino/movement": {"movement": random.random() < 0.3},
-        "arduino/buttons": {"button1": random.random() < 0.2, "button2": random.random() < 0.2},
+        "arduino/thermo": {"temperature": round(23 + 2 * math.sin(i / 10) + random.uniform(-0.2, 0.2), 2),
+                           "humidity": round(38.5 + random.uniform(-3, 3), 1)},
+        "arduino/distance": {"distance_mm": random.randint(50, 1200)},
+        "arduino/knob": {"value": random.randint(0, 100), "pressed": random.random() < 0.1},
+        "arduino/movement": {"x": round(random.uniform(-0.02, 0.02), 3), "y": round(random.uniform(-0.02, 0.02), 3),
+                             "z": round(1 + random.uniform(-0.02, 0.02), 3),
+                             "pitch": round(random.uniform(-2, 2), 2), "roll": round(random.uniform(-2, 2), 2),
+                             "yaw": 0},
+        "arduino/buttons": {"A": random.random() < 0.1, "B": random.random() < 0.1, "C": random.random() < 0.1},
     }
 
 

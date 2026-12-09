@@ -1,0 +1,99 @@
+{
+  "project": {
+    "name": "Real-Time IoT Monitoring Dashboard",
+    "root": "..",
+    "source_globs": [
+      "dashboard/**/*.py",
+      "dashboard/templates/*.html",
+      "dashboard/static/*.js",
+      "dashboard/static/*.css",
+      "tests/*.py",
+      "requirements.txt",
+      "Dockerfile",
+      "Jenkinsfile"
+    ],
+    "max_context_chars": 60000
+  },
+  "mqtt": {
+    "host": "192.168.232.253",
+    "port": 1883,
+    "keepalive": 60,
+    "client_id_prefix": "iot-dashboard",
+    "topics": [
+      "arduino/thermo",
+      "arduino/distance",
+      "arduino/knob",
+      "arduino/movement",
+      "arduino/buttons"
+    ],
+    "qos": 0
+  },
+  "dependencies": [
+    "flask>=3.0",
+    "paho-mqtt>=2.0",
+    "pytest>=8.0"
+  ],
+  "rag": {
+    "kb_dir": "knowledge_base",
+    "index_path": "index/index.json",
+    "chunk_words": 180,
+    "top_k": 4
+  },
+  "prompts_dir": "prompts",
+  "develop_prompt": "develop.txt",
+  "fix_prompt": "fix.txt",
+  "llm": {
+    "backend": "openrouter",
+    "openrouter": {
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "model": "qwen/qwen-2.5-coder-32b-instruct",
+      "alternative_models": [
+        "mistralai/ministral-3b-2512"
+      ],
+      "api_key_env": "OPENROUTER_API_KEY",
+      "api_key_location": "agent/.env (git-ignored, never in this file)",
+      "temperature": 0.2,
+      "timeout_s": 300
+    },
+    "claude": {
+      "command": "claude",
+      "args": [
+        "-p",
+        "--output-format",
+        "text",
+        "--tools",
+        ""
+      ],
+      "model": null,
+      "timeout_s": 600
+    },
+    "ollama": {
+      "url": "http://localhost:11434",
+      "model": "qwen2.5-coder:7b",
+      "temperature": 0.2,
+      "timeout_s": 600
+    }
+  },
+  "testing": {
+    "python": "../.venv/Scripts/python.exe",
+    "command": [
+      "{python}",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "max_attempts": 3,
+    "timeout_s": 300,
+    "feedback_chars": 6000
+  },
+  "git": {
+    "require_human_approval": true,
+    "remote": "origin",
+    "branch": "main",
+    "push": true,
+    "commit_message_template": "agent: {request}"
+  }
+}

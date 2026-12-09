@@ -16,27 +16,23 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
+        stage('Retrieve Application from GitHub') {
             steps {
                 checkout scm
+                bat 'git log -1 --oneline'
             }
         }
 
-        stage('Setup') {
+        stage('Validate Python Syntax') {
+            steps {
+                bat '"%PYTHON%" -m compileall -q dashboard tools tests'
+            }
+        }
+
+        stage('Execute Automated Tests') {
             steps {
                 bat '"%PYTHON%" -m venv .ci-venv'
                 bat '.ci-venv\Scripts\python.exe -m pip install -q -r requirements.txt'
-            }
-        }
-
-        stage('Syntax check') {
-            steps {
-                bat '.ci-venv\Scripts\python.exe -m compileall -q dashboard tools tests'
-            }
-        }
-
-        stage('Unit tests') {
-            steps {
                 bat '.ci-venv\Scripts\python.exe -m pytest -v --junitxml=test-results.xml'
             }
             post {
@@ -46,13 +42,13 @@ pipeline {
             }
         }
 
-        stage('Docker build') {
+        stage('Build Docker Image') {
             steps {
                 bat 'docker build -t %IMAGE% .'
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy Application') {
             steps {
                 // Old container may not exist: ignore errors from stop/rm.
                 bat 'docker stop %CONTAINER% || ver > nul'
@@ -61,7 +57,7 @@ pipeline {
             }
         }
 
-        stage('Verify') {
+        stage('Verify Application Availability') {
             steps {
                 retry(10) {
                     sleep time: 3, unit: 'SECONDS'
