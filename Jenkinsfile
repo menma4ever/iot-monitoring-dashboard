@@ -7,7 +7,7 @@ pipeline {
     }
 
     triggers {
-        pollSCM('H/2 * * * *')
+        pollSCM('* * * * *')
     }
 
     environment {
@@ -25,7 +25,13 @@ pipeline {
 
         stage('Validate Python Syntax') {
             steps {
-                bat 'docker run --rm -v "%WORKSPACE%:/app:ro" -w /app python:3.12-slim sh -c "PYTHONPYCACHEPREFIX=/tmp/pycache python -m py_compile app.py sensors.py test_sensors.py"'
+                bat 'docker run --rm -v "%WORKSPACE%:/app:ro" -w /app python:3.12-slim sh -c "PYTHONPYCACHEPREFIX=/tmp/pycache python -m py_compile app.py sensors.py test_sensors.py calculator.py test_calculator.py"'
+            }
+        }
+
+        stage('Calculator Tests') {
+            steps {
+                bat 'docker run --rm -v "%WORKSPACE%:/app:ro" -w /app python:3.12-slim sh -c "pip install --no-cache-dir pytest && python -m pytest -v -p no:cacheprovider test_calculator.py"'
             }
         }
 
